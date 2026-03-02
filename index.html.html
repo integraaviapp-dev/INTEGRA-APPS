@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerBe Integra Apps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f0f4fa;--card:#fff;--accent:#F7901E;--accent-h:#e07810;
+  --blue:#2E77D0;--blue-h:#1e5fa8;--text:#0b1f3a;--muted:#6b7fa3;
+  --border:#dde6f3;--shadow:0 4px 24px rgba(11,31,58,.07);
+  --shadow2:0 12px 48px rgba(11,31,58,.13);
+  --red:#e53935;--green:#1e8a4c;--r:12px;--r2:18px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-font-smoothing:antialiased}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ── LOGIN ── */
+#scrLogin{min-height:100vh;display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b1f3a 0%,#1a3a6e 50%,#0e2d52 100%);padding:20px;position:relative;overflow:hidden;}
+#scrLogin::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(46,119,208,.25) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(247,144,30,.15) 0%,transparent 50%);pointer-events:none;}
+#scrLogin.active{display:flex}
+.login-box{background:rgba(255,255,255,.97);border-radius:24px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.35);animation:loginIn .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes loginIn{from{opacity:0;transform:translateY(32px) scale(.97)}to{opacity:1;transform:none}}
+.login-header{background:linear-gradient(135deg,var(--blue),#1e5fa8);padding:36px 32px 28px;text-align:center;color:#fff;position:relative;overflow:hidden;}
+.login-header::after{content:'🌸';position:absolute;right:-10px;bottom:-20px;font-size:100px;opacity:.08;transform:rotate(-15deg)}
+.login-logo{width:72px;height:72px;background:rgba(255,255,255,.18);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 16px;border:2px solid rgba(255,255,255,.25);overflow:hidden;}
+.login-logo img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.login-header h1{font-size:22px;font-weight:800;margin-bottom:4px;letter-spacing:-.3px}
+.login-header p{opacity:.7;font-size:12.5px;font-weight:500}
+.login-body{padding:32px}
+.login-body label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.9px;margin-bottom:7px}
+.login-body input{width:100%;padding:13px 16px;border:2px solid var(--border);border-radius:var(--r);font-size:14px;font-family:inherit;background:#f8faff;color:var(--text);transition:border-color .2s,box-shadow .2s;margin-bottom:18px;}
+.login-body input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(46,119,208,.1);background:#fff}
+.login-err{background:#fff0f0;border:1.5px solid #ffcdd2;border-radius:10px;padding:11px 14px;color:var(--red);font-size:13px;font-weight:500;margin-bottom:16px;display:none;align-items:center;gap:8px;}
+.login-err.show{display:flex}
+
+/* ── BOTONES ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 22px;border-radius:var(--r);border:none;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:none}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.btn-orange{background:var(--accent);color:#fff;box-shadow:0 4px 16px rgba(247,144,30,.35)}.btn-orange:hover{background:var(--accent-h)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 4px 16px rgba(46,119,208,.3)}.btn-blue:hover{background:var(--blue-h)}
+.btn-outline{background:transparent;border:2px solid var(--blue);color:var(--blue)}.btn-outline:hover{background:var(--blue);color:#fff}
+.btn-ghost{background:var(--bg);color:var(--muted);border:1.5px solid var(--border)}.btn-ghost:hover{border-color:var(--blue);color:var(--blue);background:#fff}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#c62828}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#166d3b}
+.btn-sm{padding:8px 16px;font-size:12.5px}.btn-xs{padding:5px 11px;font-size:12px}.btn-full{width:100%;justify-content:center}
+
+/* ── APP SHELL ── */
+#scrApp{display:none;min-height:100vh;flex-direction:column}
+#scrApp.active{display:flex}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);height:62px;display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(11,31,58,.05);}
+.topbar-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--blue);flex-shrink:0}
+.topbar-logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--blue),#1e5fa8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;box-shadow:0 4px 12px rgba(46,119,208,.3);overflow:hidden;}
+.topbar-logo-icon img{width:100%;height:100%;object-fit:cover}
+.topbar-nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}.topbar-nav::-webkit-scrollbar{display:none}
+.nav-btn{padding:7px 14px;border-radius:10px;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.nav-btn:hover{background:var(--bg);color:var(--blue)}.nav-btn.active{background:#e8f2ff;color:var(--blue)}
+.nav-badge{background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;min-width:18px;text-align:center;}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.user-chip{display:flex;align-items:center;gap:9px;background:var(--bg);border:1.5px solid var(--border);border-radius:100px;padding:5px 16px 5px 6px}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,var(--blue),#1e5fa8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:13px;font-weight:600}
+.hamburger{display:none;background:none;border:none;font-size:22px;color:var(--muted);cursor:pointer;padding:4px 8px}
+.main-content{flex:1;padding:28px 32px;max-width:1300px;width:100%;margin:0 auto}
+
+/* ── CARDS ── */
+.card{background:var(--card);border-radius:var(--r2);box-shadow:var(--shadow);border:1px solid var(--border)}
+.card-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-title{font-size:14px;font-weight:700}.card-subtitle{font-size:11.5px;color:var(--muted);margin-top:3px}
+.card-body{padding:22px}.card-body-p0{padding:0;overflow:hidden;border-radius:0 0 var(--r2) var(--r2)}
+
+/* ── KPI ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--card);border-radius:var(--r2);padding:22px;box-shadow:var(--shadow);border:1px solid var(--border);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0}
+.kpi-card.blue::before{background:linear-gradient(90deg,#2E77D0,#6ab0ff)}.kpi-card.orange::before{background:linear-gradient(90deg,#F7901E,#ffb35a)}
+.kpi-card.red::before{background:linear-gradient(90deg,#e53935,#ff8a80)}.kpi-card.green::before{background:linear-gradient(90deg,#1e8a4c,#52c97d)}
+.kpi-card:hover{transform:translateY(-4px);box-shadow:var(--shadow2)}
+.kpi-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:16px}
+.kpi-card.blue .kpi-icon{background:#e8f2ff}.kpi-card.orange .kpi-icon{background:#fff3e0}.kpi-card.red .kpi-icon{background:#ffebee}.kpi-card.green .kpi-icon{background:#e6f4ec}
+.kpi-value{font-size:32px;font-weight:800;line-height:1;letter-spacing:-1px}.kpi-label{font-size:12.5px;color:var(--muted);margin-top:6px;font-weight:500}
+
+/* ── TABLA ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{padding:11px 16px;text-align:left;background:#f4f8ff;border-bottom:2px solid var(--border);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);white-space:nowrap}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8fbff}
+.td-name{font-weight:600}.td-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* ── PAGINACIÓN ── */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.pagination-info{font-size:13px;color:var(--muted)}
+.pagination-btns{display:flex;gap:6px}
+.page-btn{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:inherit}
+.page-btn:hover{border-color:var(--blue);color:var(--blue)}.page-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}.page-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-blue{background:#e8f2ff;color:var(--blue)}.badge-orange{background:#fff3e0;color:#b85000}
+.badge-green{background:#e6f4ec;color:#1b5e20}.badge-red{background:#ffebee;color:#c62828}.badge-gray{background:#f1f3f6;color:#6b7fa3}
+
+/* ── FILTROS ── */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filter-input{padding:8px 14px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;font-family:inherit;color:var(--text);background:var(--bg);transition:border-color .15s}
+.filter-input:focus{outline:none;border-color:var(--blue)}
+
+/* ── FORMULARIOS ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.cols3{grid-template-columns:1fr 1fr 1fr}.form-row.cols1{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.form-input{padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;font-family:inherit;color:var(--text);background:#f8faff;transition:border-color .2s,box-shadow .2s}
+.form-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(46,119,208,.1);background:#fff}
+.form-input::placeholder{color:#aab4c8}
+select.form-input{cursor:pointer}
+textarea.form-input{resize:vertical;min-height:72px;line-height:1.6}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(11,31,58,.55);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(6px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--card);border-radius:22px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow2);transform:translateY(16px) scale(.97);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.modal-overlay.open .modal{transform:none}
+.modal-md{max-width:660px}.modal-lg{max-width:840px}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--card);z-index:1;border-radius:22px 22px 0 0}
+.modal-title{font-size:16px;font-weight:800;color:var(--blue)}
+.modal-close{background:var(--bg);border:1.5px solid var(--border);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);cursor:pointer;transition:all .15s;line-height:1}
+.modal-close:hover{background:#ffebee;color:var(--red);border-color:#ffcdd2}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--card);border-radius:0 0 22px 22px}
+
+/* ── TABS ── */
+.tabs-nav{display:flex;border-bottom:2px solid var(--border);margin-bottom:22px;overflow-x:auto;scrollbar-width:none}
+.tab-btn{padding:10px 20px;border:none;border-bottom:3px solid transparent;background:none;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;margin-bottom:-2px}
+.tab-btn:hover{color:var(--blue)}.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* ── ALERTS ── */
+.alert{padding:12px 16px;border-radius:12px;font-size:13px;display:flex;align-items:flex-start;gap:10px;line-height:1.6;font-weight:500}
+.alert-info{background:#e8f2ff;border:1px solid #c5d9f5;color:#1565c0}
+.alert-warning{background:#fff8e1;border:1px solid #ffe082;color:#b06000}
+.alert-success{background:#e6f4ec;border:1px solid #a8d5b8;color:#1b5e20}
+.alert-error{background:#ffebee;border:1px solid #ffcdd2;color:#b71c1c}
+
+/* ── PERFIL HERO ── */
+.perfil-hero{background:linear-gradient(135deg,var(--blue),#1e5fa8);border-radius:var(--r2);padding:28px;color:#fff;margin-bottom:22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;box-shadow:0 8px 32px rgba(46,119,208,.3);position:relative;overflow:hidden}
+.perfil-hero::after{content:'🌸';position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:80px;opacity:.06}
+.perfil-avatar{width:64px;height:64px;background:rgba(255,255,255,.2);border-radius:50%;border:3px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;flex-shrink:0}
+.perfil-info h2{font-size:22px;font-weight:800;margin-bottom:3px}.perfil-info p{opacity:.72;font-size:13px;margin-top:3px}
+.perfil-tags{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.perfil-tag{padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.15);font-size:11px;font-weight:600;border:1px solid rgba(255,255,255,.2)}
+.perfil-deuda{margin-left:auto;text-align:right;flex-shrink:0}
+.perfil-deuda-val{font-size:28px;font-weight:800;color:#ffcc80;letter-spacing:-1px}.perfil-deuda-lbl{font-size:11px;opacity:.6;margin-top:2px}
+
+/* ── MATRIZ ── */
+.matriz-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.mes-cell{border-radius:12px;padding:10px 6px;text-align:center;border:2px solid;transition:all .15s}
+.mes-cell.pagado{background:#e6f4ec;border-color:#81c995;color:#1b5e20}
+.mes-cell.vencido{background:#ffebee;border-color:#ef9a9a;color:#c62828}
+.mes-cell.futuro{background:#f4f8ff;border-color:#dde6f3;color:#b0bec5}
+.mes-cell-lbl{font-size:11px;font-weight:700;text-transform:uppercase}.mes-cell-año{font-size:9px;color:var(--muted);margin-top:1px}
+.mes-cell-icon{font-size:16px;margin:4px 0}.mes-cell-val{font-size:10px;font-weight:600}
+
+/* ── PAGOS PORTAL ── */
+.pagos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.pago-tile{border-radius:12px;padding:12px 8px;text-align:center;border:2px solid;transition:all .15s}
+.pago-tile.pagado{background:#e6f4ec;border-color:#81c995;color:#1b5e20}
+.pago-tile.pendiente{background:#ffebee;border-color:#ef9a9a;cursor:pointer;color:#c62828}
+.pago-tile.pendiente:hover{background:#ffcdd2;transform:translateY(-2px)}
+.pago-tile.selected{background:#fff3e0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(247,144,30,.2);color:#b05000}
+.pago-tile-mes{font-size:11px;font-weight:700;text-transform:uppercase}.pago-tile-año{font-size:10px;opacity:.7}
+.pago-tile-icon{font-size:18px;margin:5px 0}.pago-tile-val{font-size:11px;font-weight:600}
+
+/* ── RUTA ── */
+.ruta-item{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer;user-select:none}
+.ruta-item:last-child{border-bottom:none}.ruta-item:hover{background:#f0f6ff}
+.ruta-item.sel{background:#fff8f0;border-left:4px solid var(--accent)}
+.ruta-num{width:30px;height:30px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:background .15s}
+.ruta-item.sel .ruta-num{background:var(--accent)}
+.ruta-chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .15s;flex-shrink:0}
+.ruta-item.sel .ruta-chk{background:var(--accent);border-color:var(--accent);color:#fff}
+.ruta-info{flex:1;min-width:0}.ruta-name{font-weight:700;font-size:13px}
+.ruta-dir{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ruta-zona{padding:3px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--border);font-size:11px;color:var(--muted);flex-shrink:0;font-weight:600}
+.ruta-deuda{text-align:right;flex-shrink:0}.ruta-deuda-val{font-size:14px;font-weight:800;color:var(--red)}.ruta-deuda-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ── PLANES ── */
+.planes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.plan-card{background:var(--card);border:2px solid var(--border);border-radius:var(--r2);overflow:hidden;transition:all .25s}
+.plan-card:hover{transform:translateY(-6px);box-shadow:var(--shadow2);border-color:var(--blue)}
+.plan-card-top{background:linear-gradient(135deg,var(--blue),#1e5fa8);padding:22px 20px;color:#fff}
+.plan-card-nombre{font-size:18px;font-weight:800;margin-bottom:8px}
+.plan-card-precio{font-size:28px;font-weight:800;color:#ffe082;letter-spacing:-1px}
+.plan-card-precio span{font-size:13px;color:rgba(255,255,255,.5);font-weight:400}
+.plan-card-body{padding:18px 20px}.plan-card-desc{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* ── PORTAL HERO ── */
+.portal-hero{background:linear-gradient(135deg,var(--blue),#1e5fa8);border-radius:var(--r2);padding:28px 32px;color:#fff;margin-bottom:22px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(46,119,208,.3)}
+.portal-hero::after{content:'🌸';position:absolute;right:20px;top:10px;font-size:90px;opacity:.07}
+.portal-hero h2{font-size:24px;font-weight:800;margin-bottom:4px}.portal-hero p{opacity:.72;font-size:13px}
+.portal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.portal-stat{background:rgba(255,255,255,.13);border-radius:12px;padding:14px 16px;border:1px solid rgba(255,255,255,.12)}
+.portal-stat-val{font-size:22px;font-weight:800}.portal-stat-lbl{font-size:11px;opacity:.6;margin-top:3px}
+
+/* ── BENEFICIARIOS ── */
+.ben-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ben-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;transition:box-shadow .15s}
+.ben-card:hover{box-shadow:var(--shadow)}
+.ben-avatar{width:44px;height:44px;background:linear-gradient(135deg,var(--blue),#1e5fa8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.ben-info{flex:1;min-width:0}.ben-name{font-weight:700;font-size:14px}.ben-rel{font-size:12px;color:var(--muted);margin-top:2px}
+.ben-actions{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+
+/* ── FIRMA ── */
+.firma-wrap{border:2px dashed var(--border);border-radius:14px;background:#fafcff;overflow:hidden}
+.firma-canvas{width:100%;display:block;touch-action:none;cursor:crosshair}
+.firma-toolbar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--border);background:#f4f8ff}
+.firma-status{font-size:12px;color:var(--muted);font-weight:500}.firma-ok{color:var(--green);font-weight:700}
+
+/* ── BEN DYNAMIC ── */
+.ben-row-dyn{display:grid;grid-template-columns:1fr 130px 130px 36px;gap:8px;align-items:end;margin-bottom:10px}
+.ben-del-btn{width:34px;height:34px;border-radius:8px;background:#ffebee;border:none;color:var(--red);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-bottom:2px}
+.ben-del-btn:hover{background:var(--red);color:#fff}
+
+/* ── EMPTY / SPINNER / TOAST ── */
+.empty{text-align:center;padding:56px 24px;color:var(--muted)}
+.empty-icon{font-size:42px;margin-bottom:14px;opacity:.55}.empty-text{font-size:14px;font-weight:700}.empty-sub{font-size:12px;margin-top:5px}
+.spinner-wrap{display:flex;align-items:center;justify-content:center;padding:60px}
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toastContainer{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card);border-radius:14px;box-shadow:0 8px 30px rgba(11,31,58,.15);padding:13px 18px;display:flex;align-items:center;gap:11px;font-size:13px;font-weight:600;max-width:340px;border-left:4px solid var(--blue);animation:toastIn .3s cubic-bezier(.34,1.56,.64,1)}
+.toast.success{border-left-color:var(--green)}.toast.error{border-left-color:var(--red)}.toast.warning{border-left-color:var(--accent)}
+@keyframes toastIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+
+/* ── MOBILE NAV ── */
+.mobile-nav{display:none;position:fixed;inset:0;z-index:400;background:rgba(11,31,58,.5)}
+.mobile-nav.open{display:flex}
+.mobile-nav-panel{width:270px;background:var(--card);height:100%;padding:24px 0;display:flex;flex-direction:column;box-shadow:4px 0 32px rgba(11,31,58,.15)}
+.mobile-nav-brand{padding:0 20px 18px;border-bottom:1px solid var(--border);margin-bottom:10px;font-size:16px;font-weight:800;color:var(--blue);display:flex;align-items:center;gap:10px}
+.mobile-nav-btn{width:100%;text-align:left;padding:12px 20px;border:none;background:none;font-family:inherit;font-size:14px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:9px;transition:all .1s;font-weight:500}
+.mobile-nav-btn:hover,.mobile-nav-btn.active{background:#e8f2ff;color:var(--blue)}
+
+/* ── UTILS ── */
+.divider{height:1px;background:var(--border);margin:18px 0}
+.hidden{display:none!important}.fw700{font-weight:700}.fw800{font-weight:800}
+.money{font-weight:700;font-variant-numeric:tabular-nums}
+.text-muted{color:var(--muted)}.text-red{color:var(--red)}.text-green{color:var(--green)}.text-blue{color:var(--blue)}
+.mt16{margin-top:16px}.mt22{margin-top:22px}
+.flex{display:flex;align-items:center}.gap8{gap:8px}.gap12{gap:12px}
+
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){
+  .topbar-nav{display:none}.hamburger{display:block}
+  .main-content{padding:16px}
+  .form-row,.form-row.cols3{grid-template-columns:1fr}
+  .perfil-hero{flex-direction:column}.perfil-deuda{margin-left:0;text-align:left}
+  .portal-stats{grid-template-columns:1fr 1fr}.matriz-grid{grid-template-columns:repeat(4,1fr)}
+  .ben-row-dyn{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){.kpi-grid{grid-template-columns:1fr 1fr;gap:10px}.planes-grid{grid-template-columns:1fr}.matriz-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:400px){.kpi-grid{grid-template-columns:1fr}.portal-stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="toastContainer"></div>
+<div id="modalsRoot"></div>
+
+<!-- LOGIN -->
+<div id="scrLogin" class="active">
+  <div class="login-box">
+    <div class="login-header">
+      <div class="login-logo" id="loginLogo">🌸</div>
+      <h1 id="loginNombre">PowerBe Integra Apps</h1>
+      <p id="loginSub">Sistema de Gestión de Afiliados</p>
+    </div>
+    <div class="login-body">
+      <label>Usuario</label>
+      <input type="text" id="li_user" placeholder="usuario@empresa" autocomplete="username">
+      <label>Contraseña</label>
+      <input type="password" id="li_pass" placeholder="••••••••••" autocomplete="current-password">
+      <div class="login-err" id="li_err"><span>⚠️</span><span id="li_err_msg"></span></div>
+      <button class="btn btn-orange btn-full" id="li_btn" onclick="doLogin()">Ingresar al sistema</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="scrApp">
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleMobileNav()">☰</button>
+    <div class="topbar-logo">
+      <div class="topbar-logo-icon" id="tb_logoIcon">🌸</div>
+      <span id="tb_appname">PowerBe Integra Apps</span>
+    </div>
+    <div class="topbar-nav" id="topNav"></div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="tb_avatar">PB</div>
+        <span class="user-name" id="tb_nombre">—</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav" onclick="closeMobileNav()">
+    <div class="mobile-nav-panel" onclick="event.stopPropagation()">
+      <div class="mobile-nav-brand" id="mobileNavBrand">🌸 PowerBe Integra Apps</div>
+      <div id="mobileNavItems"></div>
+    </div>
+  </div>
+  <div class="main-content"><div id="pageRoot"></div></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIGURACIÓN — reemplaza con tus datos reales
+// ═══════════════════════════════════════════════════
+const SUPABASE_URL = 'https://fgihptnhoazimazbimnh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Gy3tq7c8UK4beSqHA5aZWw_7_9gg6k8';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── ESTADO GLOBAL ──
+const G = { session:null, empresa:null, rol:null, empresaId:null, nombre:null, _params:null };
+
+const PAGE_SIZE = 50;
+const MESES     = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESES_F   = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const $         = id => document.getElementById(id);
+const fmt       = n  => '$'+(Number(n)||0).toLocaleString('es-CO');
+const initials  = s  => (s||'PB').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'PB';
+const escHtml   = s  => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const escAttr   = s  => String(s||'').replace(/'/g,"\\'");
+
+// ── TOAST ──
+function toast(msg,type='info'){
+  const el=document.createElement('div'); el.className='toast '+type;
+  const ic={info:'ℹ️',success:'✅',error:'❌',warning:'⚠️'};
+  el.innerHTML=`<span>${ic[type]||'ℹ️'}</span><span>${escHtml(msg)}</span>`;
+  $('toastContainer').appendChild(el);
+  setTimeout(()=>el.remove(),4500);
+}
+function spinner(){ $('pageRoot').innerHTML='<div class="spinner-wrap"><div class="spinner"></div></div>'; }
+
+// ── MODALES ──
+const _stack=[];
+function openModal(html,size=''){
+  const id='md_'+Date.now();
+  const ov=document.createElement('div'); ov.className='modal-overlay'; ov.id=id;
+  ov.innerHTML=`<div class="modal ${size}" onclick="event.stopPropagation()">${html}</div>`;
+  ov.onclick=()=>closeModal(id);
+  $('modalsRoot').appendChild(ov);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('open')));
+  _stack.push(id); return id;
+}
+function closeModal(id){ if(!id) id=_stack[_stack.length-1]; const el=$(id); if(!el) return; el.classList.remove('open'); setTimeout(()=>el&&el.remove(),250); const i=_stack.indexOf(id); if(i>-1)_stack.splice(i,1); }
+function closeTopModal(){ closeModal(); }
+function showTab(paneId,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const p=$(paneId); if(p) p.classList.add('active'); if(btn) btn.classList.add('active');
+}
+function toggleMobileNav(){ $('mobileNav').classList.toggle('open'); }
+function closeMobileNav(){ $('mobileNav').classList.remove('open'); }
+
+// ─────────────────────────────────────────────────
+// LOGIN
+// ─────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&$('scrLogin').classList.contains('active')) doLogin(); });
+
+async function doLogin(){
+  const usuario=($('li_user').value||'').trim();
+  const pass=$('li_pass').value||'';
+  $('li_err').classList.remove('show');
+  if(!usuario||!pass){ showLoginErr('Completa usuario y contraseña.'); return; }
+  const btn=$('li_btn'); btn.disabled=true; btn.textContent='Verificando...';
+  try {
+    const {data,error}=await sb.from('afiliados')
+      .select('*, planes(nombre,valor), empresas(id,nombre,slug,logo_url,color_primary,color_accent)')
+      .eq('usuario',usuario).eq('password_hash',pass).eq('estado','Activo').single();
+    if(error||!data){ showLoginErr('Usuario o contraseña incorrectos'); }
+    else { G.session=data; G.rol=data.rol; G.nombre=data.nombre; G.empresaId=data.empresa_id; G.empresa=data.empresas; initApp(); }
+  } catch(e){ showLoginErr('Error de conexión: '+e.message); }
+  btn.disabled=false; btn.textContent='Ingresar al sistema';
+}
+function showLoginErr(m){ $('li_err_msg').textContent=m; $('li_err').classList.add('show'); }
+function doLogout(){ G.session=null; G.rol=null; G.empresa=null; $('scrApp').style.display='none'; $('scrLogin').classList.add('active'); $('li_user').value=''; $('li_pass').value=''; }
+
+// ─────────────────────────────────────────────────
+// INIT APP
+// ─────────────────────────────────────────────────
+function initApp(){
+  $('scrLogin').classList.remove('active');
+  $('scrApp').style.display='flex';
+  $('tb_nombre').textContent=G.nombre;
+  $('tb_avatar').textContent=initials(G.nombre);
+  const emp=G.empresa||{};
+  const nombre=emp.nombre||'PowerBe Integra Apps';
+  const logo=emp.logo_url||'';
+  const c1=emp.color_primary||'#2E77D0';
+  const c2=emp.color_accent||'#F7901E';
+  document.documentElement.style.setProperty('--blue',c1);
+  document.documentElement.style.setProperty('--accent',c2);
+  $('tb_appname').textContent=nombre;
+  $('loginNombre').textContent=nombre;
+  $('mobileNavBrand').innerHTML='🌸 '+escHtml(nombre);
+  if(logo){
+    $('tb_logoIcon').innerHTML=`<img src="${logo}" alt="logo">`;
+    $('loginLogo').innerHTML=`<img src="${logo}" alt="logo">`;
+  }
+  buildNav();
+  if(G.rol==='ADMIN'||G.rol==='OPERADOR'){ navigate('dashboard'); actualizarBadge(); }
+  else { navigate('mi_inicio'); }
+}
+
+// ─────────────────────────────────────────────────
+// NAVEGACIÓN
+// ─────────────────────────────────────────────────
+const ADMIN_PAGES=[{id:'dashboard',icon:'📊',label:'Dashboard'},{id:'afiliados',icon:'👥',label:'Afiliados'},{id:'solicitudes',icon:'📋',label:'Solicitudes'},{id:'planes',icon:'📦',label:'Planes'},{id:'ruta',icon:'📍',label:'Ruta de Cobro'}];
+const USER_PAGES=[{id:'mi_inicio',icon:'🏠',label:'Inicio'},{id:'mi_perfil',icon:'👤',label:'Mi Perfil'},{id:'mi_beneficiarios',icon:'👨‍👩‍👧',label:'Beneficiarios'},{id:'mi_pagos',icon:'💳',label:'Mis Pagos'},{id:'mi_planes',icon:'📦',label:'Planes'}];
+
+function buildNav(){
+  const pages=(G.rol==='ADMIN'||G.rol==='OPERADOR')?ADMIN_PAGES:USER_PAGES;
+  $('topNav').innerHTML=pages.map(p=>`<button class="nav-btn" id="nb_${p.id}" onclick="navigate('${p.id}')">${p.icon} ${p.label}</button>`).join('');
+  $('mobileNavItems').innerHTML=pages.map(p=>`<button class="mobile-nav-btn" id="mnb_${p.id}" onclick="closeMobileNav();navigate('${p.id}')">${p.icon} ${p.label}</button>`).join('');
+}
+
+const PAGE_MAP={
+  dashboard:renderDashboard, afiliados:renderAfiliados, solicitudes:renderSolicitudes,
+  planes:renderPlanes, ruta:renderRuta, perfil360:()=>renderPerfil360(G._params),
+  mi_inicio:renderMiInicio, mi_perfil:renderMiPerfil, mi_beneficiarios:renderMiBeneficiarios,
+  mi_pagos:renderMiPagos, mi_planes:renderMiPlanes,
+};
+
+function navigate(page,params){
+  document.querySelectorAll('.nav-btn,.mobile-nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb=$(`nb_${page}`); if(nb) nb.classList.add('active');
+  const mnb=$(`mnb_${page}`); if(mnb) mnb.classList.add('active');
+  G._params=params||null;
+  const fn=PAGE_MAP[page];
+  if(fn) fn(); else $('pageRoot').innerHTML='<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Página no encontrada</div></div>';
+}
+
+async function actualizarBadge(){
+  try {
+    const {count}=await sb.from('solicitudes').select('*',{count:'exact',head:true}).eq('empresa_id',G.empresaId).eq('estado','Pendiente');
+    ['nb_solicitudes','mnb_solicitudes'].forEach(nbId=>{
+      const nb=$(nbId); if(!nb) return;
+      let b=nb.querySelector('.nav-badge');
+      if(count>0){ if(!b){b=document.createElement('span');b.className='nav-badge';nb.appendChild(b);} b.textContent=count>99?'99+':String(count); }
+      else if(b) b.remove();
+    });
+  } catch(e){}
+}
+
+// ─────────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────────
+async function renderDashboard(){
+  spinner();
+  try {
+    const {data,error}=await sb.rpc('get_dashboard',{p_empresa_id:G.empresaId});
+    if(error) throw error;
+    const s=data||{};
+    $('pageRoot').innerHTML=`
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap;">
+  <div><h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;">Dashboard</h2>
+  <p class="text-muted" style="font-size:13px;margin-top:4px;">Resumen general del sistema</p></div>
+  <button class="btn btn-orange" onclick="showModalNuevoAfiliado()">+ Nuevo afiliado</button>
+</div>
+<div class="kpi-grid">
+  <div class="kpi-card blue"><div class="kpi-icon">👥</div><div class="kpi-value">${s.activos||0}</div><div class="kpi-label">Afiliados activos</div></div>
+  <div class="kpi-card red"><div class="kpi-icon">⚠️</div><div class="kpi-value">${s.enMora||0}</div><div class="kpi-label">En mora</div></div>
+  <div class="kpi-card green"><div class="kpi-icon">💰</div><div class="kpi-value" style="font-size:20px;">${fmt(s.pagosMes||0)}</div><div class="kpi-label">Pagos del mes</div></div>
+  <div class="kpi-card orange"><div class="kpi-icon">📋</div><div class="kpi-value">${s.solPend||0}</div><div class="kpi-label">Solicitudes pendientes</div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+  <div class="card"><div class="card-header"><span class="card-title">⚡ Acciones rápidas</span></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn btn-blue btn-full" onclick="navigate('afiliados')">👥 Ver todos los afiliados</button>
+      <button class="btn btn-orange btn-full" onclick="showModalNuevoAfiliado()">+ Crear afiliado</button>
+      <button class="btn btn-ghost btn-full" onclick="navigate('ruta')">📍 Ruta de cobro</button>
+      <button class="btn btn-ghost btn-full" onclick="navigate('solicitudes')">📋 Solicitudes</button>
+    </div>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">🚀 Sistema</span></div>
+    <div class="card-body"><div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="flex gap8"><span style="font-size:20px;">🗄️</span><div><div class="fw700" style="font-size:13px;">PostgreSQL · Supabase</div><div class="text-muted" style="font-size:12px;">Base de datos real, ilimitada</div></div></div>
+      <div class="flex gap8"><span style="font-size:20px;">📊</span><div><div class="fw700" style="font-size:13px;">Mora calculada automáticamente</div><div class="text-muted" style="font-size:12px;">Vista SQL en tiempo real</div></div></div>
+      <div class="flex gap8"><span style="font-size:20px;">🏢</span><div><div class="fw700" style="font-size:13px;">Multi-empresa con branding</div><div class="text-muted" style="font-size:12px;">Logo y colores por cliente</div></div></div>
+      <div class="flex gap8"><span style="font-size:20px;">📄</span><div><div class="fw700" style="font-size:13px;">Paginación ${PAGE_SIZE} por página</div><div class="text-muted" style="font-size:12px;">Soporta 10.000+ afiliados</div></div></div>
+    </div></div>
+  </div>
+</div>`;
+  } catch(e){ $('pageRoot').innerHTML=`<div class="alert alert-error">❌ Error cargando dashboard: ${escHtml(e.message)}</div>`; }
+}
+
+// ─────────────────────────────────────────────────
+// AFILIADOS — Paginación real
+// ─────────────────────────────────────────────────
+let _afPagina=1, _afTotal=0, _afFiltros={};
+
+async function renderAfiliados(){
+  spinner(); _afPagina=1; _afFiltros={}; await cargarAfiliados();
+}
+
+async function cargarAfiliados(){
+  try {
+    const desde=(_afPagina-1)*PAGE_SIZE, hasta=desde+PAGE_SIZE-1;
+    let q=sb.from('vista_mora').select('*',{count:'exact'}).eq('empresa_id',G.empresaId).range(desde,hasta).order('nombre');
+    if(_afFiltros.q) q=q.or(`nombre.ilike.%${_afFiltros.q}%,cedula.ilike.%${_afFiltros.q}%`);
+    if(_afFiltros.mora==='1') q=q.gt('meses_mora',0);
+    if(_afFiltros.mora==='0') q=q.eq('meses_mora',0);
+    const {data,error,count}=await q;
+    if(error) throw error;
+    _afTotal=count||0;
+    const totalPags=Math.max(1,Math.ceil(_afTotal/PAGE_SIZE));
+    $('pageRoot').innerHTML=`
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap;">
+  <div><h2 style="font-size:24px;font-weight:800;letter-spacing:-.5px;">Afiliados</h2>
+  <p class="text-muted" style="font-size:13px;margin-top:4px;">${_afTotal.toLocaleString('es-CO')} registros</p></div>
+  <button class="btn btn-orange" onclick="showModalNuevoAfiliado()">+ Nuevo afiliado</button>
+</div>
+<div class="card">
+  <div class="card-header">
+    <div class="filters">
+      <input class="filter-input" id="f_q" placeholder="🔍 Nombre o cédula" value="${escHtml(_afFiltros.q||'')}" oninput="filtrarAfDelay()" style="min-width:180px;">
+      <select class="filter-input" id="f_mora" onchange="aplicarFiltrosAf()">
+        <option value="">Todos</option>
+        <option value="1" ${_afFiltros.mora==='1'?'selected':''}>Con mora</option>
+        <option value="0" ${_afFiltros.mora==='0'?'selected':''}>Al día</option>
+      </select>
+    </div>
+  </div>
+  <div class="card-body-p0 table-wrap">
+    <table>
+      <thead><tr><th>Afiliado</th><th>Cédula</th><th>Teléfono</th><th>Plan</th><th>Zona</th><th>Estado</th><th>Mora</th><th>Deuda</th><th>Acciones</th></tr></thead>
+      <tbody>${rowsAf(data||[])}</tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    <span class="pagination-info">Mostrando ${desde+1}–${Math.min(hasta+1,_afTotal)} de ${_afTotal.toLocaleString('es-CO')}</span>
+    <div class="pagination-btns">
+      <button class="page-btn" onclick="cambiarPagAf(-1)" ${_afPagina<=1?'disabled':''}>‹</button>
+      ${Array.from({length:Math.min(5,totalPags)},(_,i)=>{
+        const p=Math.max(1,Math.min(_afPagina-2,totalPags-4))+i;
+        return p>=1&&p<=totalPags?`<button class="page-btn ${p===_afPagina?'active':''}" onclick="irPagAf(${p})">${p}</button>`:'';
+      }).join('')}
+      <button class="page-btn" onclick="cambiarPagAf(1)" ${_afPagina>=totalPags?'disabled':''}>›</button>
+    </div>
+  </div>
+</div>`;
+  } catch(e){ $('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${escHtml(e.message)}</div>`; }
+}
+
+function rowsAf(list){
+  if(!list.length) return `<tr><td colspan="9"><div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Sin resultados</div></div></td></tr>`;
+  return list.map(a=>`<tr>
+    <td><div class="td-name">${escHtml(a.nombre)}</div><div class="td-sub">${escHtml(a.email||'')}</div></td>
+    <td>${escHtml(a.cedula||'—')}</td><td>${escHtml(a.telefono||'—')}</td>
+    <td><span class="badge badge-blue">${escHtml(a.plan_nombre||'—')}</span></td>
+    <td>${escHtml(a.zona||'—')}</td>
+    <td><span class="badge ${a.estado==='Activo'?'badge-green':'badge-gray'}">${a.estado}</span></td>
+    <td>${a.meses_mora>0?`<span class="badge badge-red">${a.meses_mora}m</span>`:`<span class="badge badge-green">Al día</span>`}</td>
+    <td class="money text-red">${a.deuda_total>0?fmt(a.deuda_total):'—'}</td>
+    <td><div class="flex gap8" style="flex-wrap:wrap;">
+      <button class="btn btn-blue btn-xs" onclick="navigate('perfil360','${a.afiliado_id}')">360°</button>
+      <button class="btn btn-ghost btn-xs" onclick="showModalEditarAf('${a.afiliado_id}')">Editar</button>
+      <button class="btn btn-xs ${a.estado==='Activo'?'btn-ghost':'btn-green'}" onclick="toggleEstAf('${a.afiliado_id}','${a.estado==='Activo'?'Retirado':'Activo'}')">
+        ${a.estado==='Activo'?'Retirar':'Activar'}
+      </button>
+    </div></td>
+  </tr>`).join('');
+}
+
+let _filtroTimer=null;
+function filtrarAfDelay(){ clearTimeout(_filtroTimer); _filtroTimer=setTimeout(aplicarFiltrosAf,400); }
+function aplicarFiltrosAf(){ _afFiltros.q=($('f_q')?.value||'').trim(); _afFiltros.mora=$('f_mora')?.value||''; _afPagina=1; cargarAfiliados(); }
+function cambiarPagAf(dir){ _afPagina+=dir; cargarAfiliados(); }
+function irPagAf(p){ _afPagina=p; cargarAfiliados(); }
+
+async function toggleEstAf(id,est){
+  try { const {error}=await sb.from('afiliados').update({estado:est}).eq('id',id).eq('empresa_id',G.empresaId); if(error) throw error; toast(`Estado → ${est}`,'success'); cargarAfiliados(); }
+  catch(e){ toast('Error: '+e.message,'error'); }
+}
+
+// ─────────────────────────────────────────────────
+// MODAL NUEVO AFILIADO
+// ─────────────────────────────────────────────────
+let _sigPad=null, _bensDyn=[];
+
+async function showModalNuevoAfiliado(){
+  _bensDyn=[];
+  const {data:planes}=await sb.from('planes').select('id,nombre,valor').eq('empresa_id',G.empresaId).eq('activo',true).order('valor');
+  const optsPlanes=(planes||[]).map(p=>`<option value="${p.id}">${escHtml(p.nombre)} — ${fmt(p.valor)}</option>`).join('');
+  openModal(`
+<div class="modal-header"><span class="modal-title">✨ Nuevo Afiliado</span><button class="modal-close" onclick="closeTopModal()">×</button></div>
+<div class="modal-body">
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="showTab('nt_datos',this)">📋 Datos</button>
+    <button class="tab-btn" onclick="showTab('nt_bens',this)">👨‍👩‍👧 Beneficiarios</button>
+    <button class="tab-btn" onclick="showTab('nt_firma',this)">✍️ Firma</button>
+  </div>
+  <div class="tab-pane active" id="nt_datos">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Nombre *</label><input class="form-input" id="na_nom" placeholder="Nombre completo"></div>
+      <div class="form-group"><label class="form-label">Cédula *</label><input class="form-input" id="na_ced" placeholder="12345678"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="na_em" type="email" placeholder="correo@gmail.com"></div>
+      <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" id="na_tel" placeholder="310..."></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Plan</label><select class="form-input" id="na_pl">${optsPlanes}</select></div>
+      <div class="form-group"><label class="form-label">Zona</label><input class="form-input" id="na_zon" placeholder="Norte, Sur, Centro..."></div>
+    </div>
+    <div class="form-row cols1"><div class="form-group"><label class="form-label">Dirección</label><input class="form-input" id="na_dir" placeholder="Calle 123 # 45-67"></div></div>
+    <div class="form-row cols1"><div class="form-group"><label class="form-label">Fecha de inicio</label><input class="form-input" id="na_fecha" type="date" value="${new Date().toISOString().split('T')[0]}"></div></div>
+  </div>
+  <div class="tab-pane" id="nt_bens">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <p style="font-size:13px;color:var(--muted);">Beneficiarios del afiliado</p>
+      <button class="btn btn-orange btn-sm" onclick="agregarBenDyn()">+ Agregar</button>
+    </div>
+    <div id="bens_cont"><div class="empty" style="padding:28px;"><div class="empty-icon">👨‍👩‍👧</div><div class="empty-sub">Clic en "+ Agregar"</div></div></div>
+  </div>
+  <div class="tab-pane" id="nt_firma">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Firma del afiliado:</p>
+    <div class="firma-wrap">
+      <canvas id="firmaCanvas" class="firma-canvas" height="190"></canvas>
+      <div class="firma-toolbar"><span class="firma-status" id="firmaStatus">✏️ Sin firma</span><button class="btn btn-ghost btn-xs" onclick="limpiarFirma()">🗑 Limpiar</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button>
+  <button class="btn btn-orange" id="btnCrearAf" onclick="guardarNuevoAfiliado()">🌸 Crear afiliado</button>
+</div>`,'modal-lg');
+  setTimeout(()=>{
+    const canvas=$('firmaCanvas'); if(!canvas) return;
+    canvas.width=canvas.parentElement?.clientWidth||640; canvas.height=190;
+    _sigPad=new SignaturePad(canvas,{minWidth:1,maxWidth:3,penColor:'#0b1f3a'});
+    _sigPad.addEventListener('endStroke',()=>{ const st=$('firmaStatus'); if(st){st.textContent='✅ Firma capturada';st.className='firma-status firma-ok';} });
+  },320);
+}
+
+function agregarBenDyn(){
+  const idx=Date.now(); _bensDyn.push(idx);
+  const cont=$('bens_cont'); const empty=cont?.querySelector('.empty'); if(empty) empty.remove();
+  const pars=['Cónyuge','Hijo(a)','Padre','Madre','Hermano(a)','Abuelo(a)','Otro'];
+  const row=document.createElement('div'); row.className='ben-row-dyn'; row.id=`bd_${idx}`;
+  row.innerHTML=`
+    <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="bn_${idx}" placeholder="Nombre completo"></div>
+    <div class="form-group"><label class="form-label">Parentesco</label><select class="form-input" id="bp_${idx}">${pars.map(p=>`<option>${p}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Documento</label><input class="form-input" id="bdoc_${idx}" placeholder="CC/TI"></div>
+    <button class="ben-del-btn" onclick="eliminarBenDyn(${idx})">×</button>`;
+  cont.appendChild(row);
+}
+function eliminarBenDyn(idx){ const el=$(`bd_${idx}`); if(el) el.remove(); _bensDyn=_bensDyn.filter(i=>i!==idx); if(!_bensDyn.length) $('bens_cont').innerHTML='<div class="empty" style="padding:28px;"><div class="empty-icon">👨‍👩‍👧</div><div class="empty-sub">Clic en "+ Agregar"</div></div>'; }
+function limpiarFirma(){ if(_sigPad) _sigPad.clear(); const st=$('firmaStatus'); if(st){st.textContent='✏️ Sin firma';st.className='firma-status';} }
+
+async function guardarNuevoAfiliado(){
+  const nom=($('na_nom')?.value||'').trim(), ced=($('na_ced')?.value||'').trim(), em=($('na_em')?.value||'').trim();
+  if(!nom||!ced||!em){ toast('Nombre, cédula y email son obligatorios','warning'); return; }
+  const btn=$('btnCrearAf'); if(btn){btn.disabled=true;btn.textContent='Guardando...';}
+  try {
+    const slug=G.empresa?.slug||'empresa';
+    const base=nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z\s]/g,'').trim().split(/\s+/);
+    const usuarioBase=(base[0]||'usuario')+'.'+(base[base.length-1]||'x')+'@'+slug;
+    let usuario=usuarioBase, cnt=1;
+    while(true){
+      const {data:existe}=await sb.from('afiliados').select('id').eq('usuario',usuario).maybeSingle();
+      if(!existe) break;
+      usuario=usuarioBase.replace('@',cnt+'@'); cnt++;
+    }
+    const pwd=_genPwd();
+    const {data:afData,error:afErr}=await sb.from('afiliados').insert({
+      empresa_id:G.empresaId, plan_id:$('na_pl')?.value||null,
+      nombre:nom, cedula:ced, email:em,
+      telefono:($('na_tel')?.value||'').trim(),
+      zona:($('na_zon')?.value||'').trim(),
+      direccion:($('na_dir')?.value||'').trim(),
+      fecha_inicio:$('na_fecha')?.value||new Date().toISOString().split('T')[0],
+      usuario, password_hash:pwd, rol:'USUARIO', estado:'Activo',
+    }).select().single();
+    if(afErr) throw afErr;
+    const bens=_bensDyn.map(idx=>({afiliado_id:afData.id,empresa_id:G.empresaId,nombre:($(`bn_${idx}`)?.value||'').trim(),parentesco:$(`bp_${idx}`)?.value||'',documento:($(`bdoc_${idx}`)?.value||'').trim(),estado:'Activo'})).filter(b=>b.nombre);
+    if(bens.length) await sb.from('beneficiarios').insert(bens);
+    toast(`✅ Afiliado creado · Usuario: ${usuario} · Clave: ${pwd}`,'success');
+    closeTopModal(); cargarAfiliados();
+  } catch(e){ toast('Error: '+e.message,'error'); }
+  if(btn){btn.disabled=false;btn.textContent='🌸 Crear afiliado';}
+}
+
+function _genPwd(){ const ch='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%'; let p=''; for(let i=0;i<10;i++) p+=ch[Math.floor(Math.random()*ch.length)]; return p; }
+
+// ─────────────────────────────────────────────────
+// EDITAR AFILIADO
+// ─────────────────────────────────────────────────
+async function showModalEditarAf(id){
+  const {data:a}=await sb.from('afiliados').select('*').eq('id',id).single();
+  if(!a){toast('No encontrado','error');return;}
+  const {data:planes}=await sb.from('planes').select('id,nombre').eq('empresa_id',G.empresaId).eq('activo',true);
+  const optsPlanes=(planes||[]).map(p=>`<option value="${p.id}" ${a.plan_id===p.id?'selected':''}>${escHtml(p.nombre)}</option>`).join('');
+  openModal(`
+<div class="modal-header"><span class="modal-title">✏️ Editar Afiliado</span><button class="modal-close" onclick="closeTopModal()">×</button></div>
+<div class="modal-body">
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="ea_nom" value="${escHtml(a.nombre||'')}"></div>
+    <div class="form-group"><label class="form-label">Cédula</label><input class="form-input" id="ea_ced" value="${escHtml(a.cedula||'')}"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="ea_em" type="email" value="${escHtml(a.email||'')}"></div>
+    <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" id="ea_tel" value="${escHtml(a.telefono||'')}"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Plan</label><select class="form-input" id="ea_pl">${optsPlanes}</select></div>
+    <div class="form-group"><label class="form-label">Zona</label><input class="form-input" id="ea_zon" value="${escHtml(a.zona||'')}"></div>
+  </div>
+  <div class="form-row cols1"><div class="form-group"><label class="form-label">Dirección</label><input class="form-input" id="ea_dir" value="${escHtml(a.direccion||'')}"></div></div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button>
+  <button class="btn btn-orange" onclick="guardarEditarAf('${id}')">Guardar cambios</button>
+</div>`,'modal-md');
+}
+async function guardarEditarAf(id){
+  try {
+    const {error}=await sb.from('afiliados').update({nombre:($('ea_nom')?.value||'').trim(),cedula:($('ea_ced')?.value||'').trim(),email:($('ea_em')?.value||'').trim(),telefono:($('ea_tel')?.value||'').trim(),plan_id:$('ea_pl')?.value||null,zona:($('ea_zon')?.value||'').trim(),direccion:($('ea_dir')?.value||'').trim()}).eq('id',id).eq('empresa_id',G.empresaId);
+    if(error) throw error;
+    toast('Afiliado actualizado','success'); closeTopModal(); cargarAfiliados();
+  } catch(e){ toast('Error: '+e.message,'error'); }
+}
+
+// ─────────────────────────────────────────────────
+// PERFIL 360°
+// ─────────────────────────────────────────────────
+async function renderPerfil360(id){
+  spinner();
+  if(!id){toast('ID inválido','error');navigate('afiliados');return;}
+  try {
+    const [{data:af},{data:bens},{data:pagos},{data:sols},{data:mora}]=await Promise.all([
+      sb.from('afiliados').select('*,planes(nombre,valor)').eq('id',id).single(),
+      sb.from('beneficiarios').select('*').eq('afiliado_id',id).order('nombre'),
+      sb.from('pagos').select('*').eq('afiliado_id',id).order('año',{ascending:false}).order('mes',{ascending:false}),
+      sb.from('solicitudes').select('*').eq('afiliado_id',id).order('creada_en',{ascending:false}),
+      sb.from('vista_mora').select('meses_mora,deuda_total').eq('afiliado_id',id).single(),
+    ]);
+    if(!af){toast('No encontrado','error');navigate('afiliados');return;}
+    const deuda=mora?.deuda_total||0, mMora=mora?.meses_mora||0;
+    $('pageRoot').innerHTML=`
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+  <button class="btn btn-ghost btn-sm" onclick="navigate('afiliados')">← Volver</button>
+  <h2 style="font-size:20px;font-weight:800;">Perfil 360°</h2>
+</div>
+<div class="perfil-hero">
+  <div class="perfil-avatar">${initials(af.nombre)}</div>
+  <div class="perfil-info">
+    <h2>${escHtml(af.nombre)}</h2>
+    <p>${escHtml(af.email||'—')} · CC ${escHtml(af.cedula||'—')}</p>
+    <p style="margin-top:3px;font-size:12px;">${escHtml(af.direccion||'')}${af.zona?' · '+escHtml(af.zona):''}${af.telefono?' · '+escHtml(af.telefono):''}</p>
+    <div class="perfil-tags">
+      <span class="perfil-tag">${escHtml(af.planes?.nombre||'—')}</span>
+      <span class="perfil-tag">${af.estado}</span>
+      <span class="perfil-tag">Desde ${af.fecha_inicio||'—'}</span>
+    </div>
+  </div>
+  <div class="perfil-deuda">
+    <div class="perfil-deuda-val">${fmt(deuda)}</div>
+    <div class="perfil-deuda-lbl">${mMora} mes${mMora!==1?'es':''} en mora</div>
+    <button class="btn btn-orange btn-sm" style="margin-top:10px;" onclick="showModalPagoManual('${af.id}','${af.empresa_id}')">+ Registrar pago</button>
+  </div>
+</div>
+<div class="tabs-nav">
+  <button class="tab-btn active" onclick="showTab('t_info',this)">📋 Información</button>
+  <button class="tab-btn" onclick="showTab('t_ben',this)">👨‍👩‍👧 Beneficiarios (${(bens||[]).length})</button>
+  <button class="tab-btn" onclick="showTab('t_pagos',this)">💳 Pagos</button>
+  <button class="tab-btn" onclick="showTab('t_sol',this)">📋 Solicitudes (${(sols||[]).length})</button>
+</div>
+<div class="tab-pane active" id="t_info">
+  <div class="card"><div class="card-header"><span class="card-title">Información general</span><button class="btn btn-ghost btn-sm" onclick="showModalEditarAf('${af.id}')">✏️ Editar</button></div>
+  <div class="card-body">
+    <div class="form-row">
+      <div><label class="form-label">Nombre</label><p class="fw700">${escHtml(af.nombre)}</p></div>
+      <div><label class="form-label">Cédula</label><p>${escHtml(af.cedula||'—')}</p></div>
+      <div><label class="form-label">Email</label><p>${escHtml(af.email||'—')}</p></div>
+      <div><label class="form-label">Teléfono</label><p>${escHtml(af.telefono||'—')}</p></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Plan</label><p><span class="badge badge-blue">${escHtml(af.planes?.nombre||'—')}</span></p></div>
+      <div><label class="form-label">Estado</label><p><span class="badge ${af.estado==='Activo'?'badge-green':'badge-gray'}">${af.estado}</span></p></div>
+      <div><label class="form-label">Dirección</label><p>${escHtml(af.direccion||'—')}</p></div>
+      <div><label class="form-label">Zona</label><p>${escHtml(af.zona||'—')}</p></div>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-sm ${af.estado==='Activo'?'btn-ghost':'btn-green'}" onclick="toggleEstAf360('${af.id}','${af.estado==='Activo'?'Retirado':'Activo'}')">
+      ${af.estado==='Activo'?'Retirar afiliado':'Reactivar'}
+    </button>
+  </div></div>
+</div>
+<div class="tab-pane" id="t_ben">
+  <div class="card"><div class="card-header"><span class="card-title">Beneficiarios</span><button class="btn btn-orange btn-sm" onclick="showModalNuevoBen360('${af.id}')">+ Agregar</button></div>
+  <div class="card-body-p0 table-wrap"><table>
+    <thead><tr><th>Nombre</th><th>Parentesco</th><th>Documento</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>${(bens||[]).length?(bens||[]).map(b=>`<tr>
+      <td class="td-name">${escHtml(b.nombre)}</td><td>${escHtml(b.parentesco)}</td>
+      <td>${escHtml(b.documento||'—')}</td>
+      <td><span class="badge ${b.estado==='Activo'?'badge-green':'badge-gray'}">${b.estado}</span></td>
+      <td><div class="flex gap8">
+        <button class="btn btn-ghost btn-xs" onclick="showModalEditarBen('${b.id}','${escAttr(b.nombre)}','${escAttr(b.parentesco)}','${af.id}')">Editar</button>
+        <button class="btn btn-xs ${b.estado==='Activo'?'btn-ghost':'btn-green'}" onclick="toggleBen('${b.id}','${b.estado==='Activo'?'Retirado':'Activo'}','${af.id}')">
+          ${b.estado==='Activo'?'Retirar':'Activar'}
+        </button>
+      </div></td>
+    </tr>`).join(''):`<tr><td colspan="5"><div class="empty"><div class="empty-icon">👨‍👩‍👧</div><div class="empty-text">Sin beneficiarios</div></div></td></tr>`}
+    </tbody>
+  </table></div></div>
+</div>
+<div class="tab-pane" id="t_pagos">
+  <div class="card" style="margin-bottom:18px;">
+    <div class="card-header"><div><span class="card-title">Matriz 12 meses</span><div class="card-subtitle">🟢 Pagado · 🔴 Vencido</div></div>
+      <button class="btn btn-orange btn-sm" onclick="showModalPagoManual('${af.id}','${af.empresa_id}')">+ Pago</button>
+    </div>
+    <div class="card-body"><div class="matriz-grid">${buildMatriz(pagos||[],af.fecha_inicio)}</div></div>
+  </div>
+  <div class="card"><div class="card-header"><div><span class="card-title">Historial completo</span><div class="card-subtitle">Deuda: <strong class="text-red">${fmt(deuda)}</strong></div></div></div>
+  <div class="card-body-p0 table-wrap"><table>
+    <thead><tr><th>Mes</th><th>Año</th><th>Estado</th><th>Valor</th><th>Método</th><th>Fecha pago</th></tr></thead>
+    <tbody>${(pagos||[]).map(p=>`<tr>
+      <td>${MESES_F[(p.mes||1)-1]}</td><td>${p.año}</td>
+      <td><span class="badge ${p.estado==='Cancelado'?'badge-green':'badge-red'}">${p.estado}</span></td>
+      <td class="money">${fmt(p.valor)}</td><td>${escHtml(p.metodo_pago||'—')}</td>
+      <td>${p.fecha_pago?new Date(p.fecha_pago).toLocaleDateString('es-CO'):'—'}</td>
+    </tr>`).join('')||`<tr><td colspan="6"><div class="empty" style="padding:28px;"><div class="empty-text">Sin historial</div></div></td></tr>`}
+    </tbody>
+  </table></div></div>
+</div>
+<div class="tab-pane" id="t_sol">
+  <div class="card"><div class="card-header"><span class="card-title">Solicitudes</span></div>
+  <div class="card-body-p0 table-wrap"><table>
+    <thead><tr><th>Tipo</th><th>Descripción</th><th>Estado</th><th>Observaciones</th><th>Fecha</th><th>Acciones</th></tr></thead>
+    <tbody>${(sols||[]).length?(sols||[]).map(sol=>`<tr>
+      <td><span class="badge badge-blue">${escHtml(sol.tipo)}</span></td>
+      <td style="max-width:180px;font-size:12px;">${escHtml(sol.descripcion||'')}</td>
+      <td><span class="badge ${sol.estado==='Aprobada'?'badge-green':sol.estado==='Rechazada'?'badge-red':'badge-orange'}">${sol.estado}</span></td>
+      <td style="font-size:12px;color:var(--muted);">${escHtml(sol.observaciones||'—')}</td>
+      <td style="font-size:12px;">${sol.creada_en?new Date(sol.creada_en).toLocaleDateString('es-CO'):'—'}</td>
+      <td>${sol.estado==='Pendiente'?`<div class="flex gap8">
+        <button class="btn btn-green btn-xs" onclick="resolverSol('${sol.id}','Aprobada','${af.id}')">✓</button>
+        <button class="btn btn-red btn-xs" onclick="resolverSol('${sol.id}','Rechazada','${af.id}')">✕</button>
+      </div>`:'—'}</td>
+    </tr>`).join(''):`<tr><td colspan="6"><div class="empty" style="padding:28px;"><div class="empty-text">Sin solicitudes</div></div></td></tr>`}
+    </tbody>
+  </table></div></div>
+</div>`;
+  } catch(e){ $('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${escHtml(e.message)}</div>`; }
+}
+
+function buildMatriz(pagos,fechaInicio){
+  const hoy=new Date(), mesH=hoy.getMonth()+1, añoH=hoy.getFullYear();
+  let mesIni=1, añoIni=añoH;
+  if(fechaInicio){ const d=new Date(fechaInicio); mesIni=d.getMonth()+1; añoIni=d.getFullYear(); }
+  const map={};
+  (pagos||[]).forEach(p=>{ map[p.mes+'_'+p.año]=p; });
+  return Array.from({length:12},(_,i)=>{
+    let m=mesH-11+i, a=añoH; while(m<1){m+=12;a--;}
+    const p=map[m+'_'+a];
+    const esFuturo=(a>añoH||(a===añoH&&m>mesH));
+    const esAnterior=(a<añoIni||(a===añoIni&&m<mesIni));
+    let cls,icon,val;
+    if(p&&p.estado==='Cancelado'){cls='pagado';icon='✓';val=fmt(p.valor);}
+    else if(esFuturo||esAnterior){cls='futuro';icon='○';val='—';}
+    else{cls='vencido';icon='✕';val='Pendiente';}
+    return `<div class="mes-cell ${cls}"><div class="mes-cell-lbl">${MESES[m-1]}</div><div class="mes-cell-año">${a}</div><div class="mes-cell-icon">${icon}</div><div class="mes-cell-val">${val}</div></div>`;
+  }).join('');
+}
+
+async function toggleEstAf360(id,est){
+  const {error}=await sb.from('afiliados').update({estado:est}).eq('id',id).eq('empresa_id',G.empresaId);
+  if(error){toast('Error','error');return;}
+  toast(`Estado → ${est}`,'success'); renderPerfil360(id);
+}
+
+// PAGO MANUAL
+function showModalPagoManual(afId,empId){
+  const hoy=new Date();
+  openModal(`
+<div class="modal-header"><span class="modal-title">💵 Registrar Pago</span><button class="modal-close" onclick="closeTopModal()">×</button></div>
+<div class="modal-body">
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Mes</label>
+      <select class="form-input" id="pm_mes">${MESES_F.map((m,i)=>`<option value="${i+1}" ${i===hoy.getMonth()?'selected':''}>${m}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label class="form-label">Año</label><input class="form-input" id="pm_ano" type="number" value="${hoy.getFullYear()}"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Valor ($)</label><input class="form-input" id="pm_val" type="number" value="50000" min="0"></div>
+    <div class="form-group"><label class="form-label">Método</label>
+      <select class="form-input" id="pm_met"><option>Efectivo</option><option>Transferencia</option><option>Nequi</option><option>Daviplata</option><option>Consignación</option></select>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button>
+  <button class="btn btn-orange" onclick="guardarPagoManual('${afId}','${empId}')">Registrar</button>
+</div>`);
+}
+async function guardarPagoManual(afId,empId){
+  try {
+    const {error}=await sb.rpc('registrar_pago',{p_afiliado_id:afId,p_empresa_id:empId||G.empresaId,p_mes:Number($('pm_mes')?.value)||1,p_año:Number($('pm_ano')?.value)||new Date().getFullYear(),p_valor:Number($('pm_val')?.value)||50000,p_metodo:$('pm_met')?.value||'Efectivo'});
+    if(error) throw error;
+    toast('Pago registrado','success'); closeTopModal(); renderPerfil360(afId);
+  } catch(e){ toast('Error: '+e.message,'error'); }
+}
+
+// BENEFICIARIOS MODAL
+function showModalNuevoBen360(afId){
+  openModal(`
+<div class="modal-header"><span class="modal-title">Agregar Beneficiario</span><button class="modal-close" onclick="closeTopModal()">×</button></div>
+<div class="modal-body">
+  <div class="form-group" style="margin-bottom:16px;"><label class="form-label">Nombre</label><input class="form-input" id="nb_nom" placeholder="Nombre completo"></div>
+  <div class="form-group" style="margin-bottom:16px;"><label class="form-label">Parentesco</label>
+    <select class="form-input" id="nb_par"><option>Cónyuge</option><option>Hijo(a)</option><option>Padre</option><option>Madre</option><option>Hermano(a)</option><option>Abuelo(a)</option><option>Otro</option></select>
+  </div>
+  <div class="form-group"><label class="form-label">Documento</label><input class="form-input" id="nb_doc" placeholder="CC/TI"></div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button>
+  <button class="btn btn-orange" onclick="guardarNuevoBen360('${afId}')">Agregar</button>
+</div>`);
+}
+async function guardarNuevoBen360(afId){ const nom=($('nb_nom')?.value||'').trim(); if(!nom){toast('Ingresa el nombre','warning');return;} const {error}=await sb.from('beneficiarios').insert({afiliado_id:afId,empresa_id:G.empresaId,nombre:nom,parentesco:$('nb_par')?.value||'',documento:($('nb_doc')?.value||'').trim(),estado:'Activo'}); if(error){toast('Error: '+error.message,'error');return;} toast('Beneficiario agregado','success'); closeTopModal(); renderPerfil360(afId); }
+function showModalEditarBen(id,nombre,parentesco,afId){ const pars=['Cónyuge','Hijo(a)','Padre','Madre','Hermano(a)','Abuelo(a)','Otro']; openModal(`<div class="modal-header"><span class="modal-title">✏️ Editar Beneficiario</span><button class="modal-close" onclick="closeTopModal()">×</button></div><div class="modal-body"><div class="form-group" style="margin-bottom:16px;"><label class="form-label">Nombre</label><input class="form-input" id="eb_nom" value="${nombre}"></div><div class="form-group"><label class="form-label">Parentesco</label><select class="form-input" id="eb_par">${pars.map(p=>`<option ${p===parentesco?'selected':''}>${p}</option>`).join('')}</select></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button><button class="btn btn-orange" onclick="guardarEditarBen('${id}','${afId}')">Guardar</button></div>`); }
+async function guardarEditarBen(id,afId){ const {error}=await sb.from('beneficiarios').update({nombre:($('eb_nom')?.value||'').trim(),parentesco:$('eb_par')?.value||''}).eq('id',id); if(error){toast('Error','error');return;} toast('Actualizado','success'); closeTopModal(); renderPerfil360(afId); }
+async function toggleBen(id,est,afId){ const {error}=await sb.from('beneficiarios').update({estado:est}).eq('id',id); if(error){toast('Error','error');return;} toast(`Beneficiario ${est}`,'success'); renderPerfil360(afId); }
+
+// SOLICITUDES 360
+function resolverSol(solId,estado,afId){
+  openModal(`
+<div class="modal-header"><span class="modal-title">${estado==='Aprobada'?'✓ Aprobar':'✕ Rechazar'}</span><button class="modal-close" onclick="closeTopModal()">×</button></div>
+<div class="modal-body">
+  <div class="alert ${estado==='Aprobada'?'alert-success':'alert-error'}" style="margin-bottom:16px;"><span>${estado==='Aprobada'?'✅':'❌'}</span> El afiliado será notificado.</div>
+  <div class="form-group"><label class="form-label">Observaciones (opcional)</label><textarea class="form-input" id="obs_sol" rows="3" placeholder="Nota..."></textarea></div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button>
+  <button class="btn ${estado==='Aprobada'?'btn-green':'btn-red'}" onclick="confirmarResolverSol('${solId}','${estado}','${afId||''}')">Confirmar</button>
+</div>`);
+}
+async function confirmarResolverSol(solId,estado,afId){ const obs=($('obs_sol')?.value||'').trim(); const {error}=await sb.from('solicitudes').update({estado,observaciones:obs}).eq('id',solId); if(error){toast('Error','error');return;} toast(`Solicitud ${estado}`,'success'); closeTopModal(); if(afId) renderPerfil360(afId); else renderSolicitudes(); actualizarBadge(); }
+
+// ─────────────────────────────────────────────────
+// SOLICITUDES ADMIN
+// ─────────────────────────────────────────────────
+async function renderSolicitudes(){
+  spinner();
+  try {
+    const {data,error}=await sb.from('solicitudes').select('*,afiliados(nombre)').eq('empresa_id',G.empresaId).order('creada_en',{ascending:false});
+    if(error) throw error;
+    window._solData=data||[];
+    $('pageRoot').innerHTML=`
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap;">
+  <div><h2 style="font-size:24px;font-weight:800;">Solicitudes</h2><p class="text-muted" style="font-size:13px;">${(data||[]).length} total</p></div>
+  <select class="filter-input" id="f_sol_est" onchange="filtrarSolVista()">
+    <option value="">Todos</option><option>Pendiente</option><option>Aprobada</option><option>Rechazada</option>
+  </select>
+</div>
+<div class="card"><div class="card-body-p0 table-wrap"><table>
+  <thead><tr><th>Afiliado</th><th>Tipo</th><th>Descripción</th><th>Estado</th><th>Observaciones</th><th>Fecha</th><th>Acciones</th></tr></thead>
+  <tbody id="tb_sol">${rowsSol(data||[])}</tbody>
+</table></div></div>`;
+    actualizarBadge();
+  } catch(e){ $('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${escHtml(e.message)}</div>`; }
+}
+function rowsSol(list){ if(!list.length) return`<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Sin solicitudes</div></div></td></tr>`; return list.map(s=>`<tr><td><div class="td-name">${escHtml(s.afiliados?.nombre||'—')}</div></td><td><span class="badge badge-blue">${escHtml(s.tipo||'')}</span></td><td style="max-width:200px;font-size:12px;">${escHtml(s.descripcion||'')}</td><td><span class="badge ${s.estado==='Aprobada'?'badge-green':s.estado==='Rechazada'?'badge-red':'badge-orange'}">${s.estado}</span></td><td style="font-size:12px;color:var(--muted);">${escHtml(s.observaciones||'—')}</td><td style="font-size:12px;">${s.creada_en?new Date(s.creada_en).toLocaleDateString('es-CO'):'—'}</td><td>${s.estado==='Pendiente'?`<div class="flex gap8"><button class="btn btn-green btn-xs" onclick="resolverSol('${s.id}','Aprobada',null)">✓</button><button class="btn btn-red btn-xs" onclick="resolverSol('${s.id}','Rechazada',null)">✕</button></div>`:'—'}</td></tr>`).join(''); }
+function filtrarSolVista(){ const est=$('f_sol_est')?.value||''; const tb=$('tb_sol'); if(!tb) return; tb.innerHTML=rowsSol((window._solData||[]).filter(s=>!est||s.estado===est)); }
+
+// ─────────────────────────────────────────────────
+// PLANES
+// ─────────────────────────────────────────────────
+async function renderPlanes(){
+  spinner();
+  const {data,error}=await sb.from('planes').select('*').eq('empresa_id',G.empresaId).order('valor');
+  if(error){$('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${error.message}</div>`;return;}
+  $('pageRoot').innerHTML=`
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap;">
+  <div><h2 style="font-size:24px;font-weight:800;">Planes</h2></div>
+  <button class="btn btn-orange" onclick="showModalNuevoPlan()">+ Nuevo plan</button>
+</div>
+<div class="planes-grid">${(data||[]).map(p=>`
+  <div class="plan-card">
+    <div class="plan-card-top"><div class="plan-card-nombre">${escHtml(p.nombre)}</div><div class="plan-card-precio">${fmt(p.valor)}<span>/mes</span></div></div>
+    <div class="plan-card-body"><div class="plan-card-desc">${escHtml(p.descripcion||'Sin descripción')}</div>
+      <button class="btn btn-outline btn-sm btn-full" style="margin-top:14px;" onclick="showModalEditarPlan('${p.id}','${escAttr(p.nombre)}','${p.valor}','${escAttr(p.descripcion||'')}')">✏️ Editar</button>
+    </div>
+  </div>`).join('')}
+</div>`;
+}
+function showModalNuevoPlan(){ openModal(`<div class="modal-header"><span class="modal-title">📦 Nuevo Plan</span><button class="modal-close" onclick="closeTopModal()">×</button></div><div class="modal-body"><div class="form-group" style="margin-bottom:16px;"><label class="form-label">Nombre</label><input class="form-input" id="np_nom" placeholder="Familiar Plus"></div><div class="form-group" style="margin-bottom:16px;"><label class="form-label">Valor mensual (COP)</label><input class="form-input" id="np_val" type="number" placeholder="50000" min="0"></div><div class="form-group"><label class="form-label">Descripción</label><textarea class="form-input" id="np_desc" placeholder="Beneficios del plan..."></textarea></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button><button class="btn btn-orange" onclick="guardarNuevoPlan()">Crear</button></div>`); }
+async function guardarNuevoPlan(){ const nom=($('np_nom')?.value||'').trim(),val=$('np_val')?.value||''; if(!nom||!val){toast('Nombre y valor requeridos','warning');return;} const {error}=await sb.from('planes').insert({empresa_id:G.empresaId,nombre:nom,valor:Number(val),descripcion:($('np_desc')?.value||'').trim()}); if(error){toast('Error: '+error.message,'error');return;} toast('Plan creado','success'); closeTopModal(); renderPlanes(); }
+function showModalEditarPlan(id,nombre,valor,desc){ openModal(`<div class="modal-header"><span class="modal-title">✏️ Editar Plan</span><button class="modal-close" onclick="closeTopModal()">×</button></div><div class="modal-body"><div class="form-group" style="margin-bottom:16px;"><label class="form-label">Nombre</label><input class="form-input" id="ep_nom" value="${nombre}"></div><div class="form-group" style="margin-bottom:16px;"><label class="form-label">Valor</label><input class="form-input" id="ep_val" type="number" value="${valor}" min="0"></div><div class="form-group"><label class="form-label">Descripción</label><textarea class="form-input" id="ep_desc">${desc}</textarea></div></div><div class="modal-footer"><button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button><button class="btn btn-orange" onclick="guardarEditarPlan('${id}')">Guardar</button></div>`); }
+async function guardarEditarPlan(id){ const {error}=await sb.from('planes').update({nombre:($('ep_nom')?.value||'').trim(),valor:Number($('ep_val')?.value)||0,descripcion:($('ep_desc')?.value||'').trim()}).eq('id',id); if(error){toast('Error','error');return;} toast('Plan actualizado','success'); closeTopModal(); renderPlanes(); }
+
+// ─────────────────────────────────────────────────
+// RUTA DE COBRO
+// ─────────────────────────────────────────────────
+let _rutaSel=new Set();
+async function renderRuta(){
+  spinner();
+  try {
+    const {data,error}=await sb.from('vista_mora').select('afiliado_id,nombre,telefono,direccion,zona,meses_mora,deuda_total').eq('empresa_id',G.empresaId).gt('meses_mora',0).order('zona');
+    if(error) throw error;
+    _rutaSel=new Set(); window._rutaData=data||[]; paintRuta(data||[]);
+  } catch(e){ $('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${escHtml(e.message)}</div>`; }
+}
+function paintRuta(list){
+  const sc=_rutaSel.size;
+  $('pageRoot').innerHTML=`
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap;">
+  <div><h2 style="font-size:24px;font-weight:800;">Ruta de Cobro</h2><p class="text-muted" style="font-size:13px;">${list.length} afiliados en mora</p></div>
+  <div class="flex gap8" style="flex-wrap:wrap;">
+    ${sc>0?`<button class="btn btn-orange" onclick="abrirMapsSel()">📍 Ruta (${sc})</button>`:''}
+    ${list.length?`<button class="btn btn-blue" onclick="abrirMapsTotal()">🗺 Todos en Maps</button>`:''}
+    ${sc>0?`<button class="btn btn-ghost btn-sm" onclick="limpiarRutaSel()">✕ Limpiar</button>`:''}
+  </div>
+</div>
+${sc>0?`<div class="alert alert-warning" style="margin-bottom:14px;"><span>📍</span> <strong>${sc}</strong> parada(s) seleccionadas.</div>`:''}
+<div class="card"><div class="card-body-p0">
+  ${list.length?list.map((m,i)=>{
+    const sel=_rutaSel.has(m.afiliado_id);
+    return `<div class="ruta-item ${sel?'sel':''}" onclick="toggleRutaSel('${m.afiliado_id}')">
+      <div class="ruta-chk">${sel?'✓':''}</div>
+      <div class="ruta-num">${i+1}</div>
+      <div class="ruta-info"><div class="ruta-name">${escHtml(m.nombre)}</div>
+        <div class="ruta-dir">📍 ${escHtml(m.direccion||'Sin dirección')}${m.telefono?' · 📞 '+escHtml(m.telefono):''}</div>
+      </div>
+      <span class="ruta-zona">${escHtml(m.zona||'Sin zona')}</span>
+      <div class="ruta-deuda"><div class="ruta-deuda-val">${fmt(m.deuda_total)}</div><div class="ruta-deuda-sub">${m.meses_mora} mes${m.meses_mora>1?'es':''}</div></div>
+      <div class="flex gap8" onclick="event.stopPropagation()">
+        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((m.direccion||m.nombre)+', Bogotá')}" target="_blank" class="btn btn-ghost btn-xs">📍</a>
+        <button class="btn btn-blue btn-xs" onclick="navigate('perfil360','${m.afiliado_id}')">360°</button>
+      </div>
+    </div>`;
+  }).join(''):`<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Sin morosos</div><div class="empty-sub">Todos al día</div></div>`}
+</div></div>`;
+}
+function toggleRutaSel(id){ _rutaSel.has(id)?_rutaSel.delete(id):_rutaSel.add(id); paintRuta(window._rutaData||[]); }
+function limpiarRutaSel(){ _rutaSel.clear(); paintRuta(window._rutaData||[]); }
+function abrirMapsSel(){ const sel=(window._rutaData||[]).filter(m=>_rutaSel.has(m.afiliado_id)); if(!sel.length) return; const ori=encodeURIComponent('Carrera 7 # 45-67, Bogotá'); const dest=sel.map(m=>encodeURIComponent((m.direccion||m.nombre)+', Bogotá')).join('/'); window.open(`https://www.google.com/maps/dir/${ori}/${dest}`,'_blank'); }
+function abrirMapsTotal(){ const list=window._rutaData||[]; if(!list.length) return; const ori=encodeURIComponent('Carrera 7 # 45-67, Bogotá'); const dest=list.map(m=>encodeURIComponent((m.direccion||m.nombre)+', Bogotá')).join('/'); window.open(`https://www.google.com/maps/dir/${ori}/${dest}`,'_blank'); }
+
+// ─────────────────────────────────────────────────
+// PORTAL USUARIO
+// ─────────────────────────────────────────────────
+async function renderMiInicio(){
+  spinner();
+  try {
+    const af=G.session;
+    const [{data:mora},{data:pagos}]=await Promise.all([
+      sb.from('vista_mora').select('meses_mora,deuda_total').eq('afiliado_id',af.id).single(),
+      sb.from('pagos').select('estado').eq('afiliado_id',af.id),
+    ]);
+    const deuda=mora?.deuda_total||0, mMora=mora?.meses_mora||0;
+    const pagados=(pagos||[]).filter(p=>p.estado==='Cancelado').length;
+    $('pageRoot').innerHTML=`
+<div class="portal-hero">
+  <h2>Bienvenido, ${escHtml(af.nombre)} 👋</h2>
+  <p>Portal de afiliado · Plan ${escHtml(af.planes?.nombre||'—')} · ${af.estado}</p>
+  <div class="portal-stats">
+    <div class="portal-stat"><div class="portal-stat-val" style="color:${deuda>0?'#ffcc80':'#a5d6a7'};">${fmt(deuda)}</div><div class="portal-stat-lbl">Deuda total</div></div>
+    <div class="portal-stat"><div class="portal-stat-val">${mMora}</div><div class="portal-stat-lbl">Meses en mora</div></div>
+    <div class="portal-stat"><div class="portal-stat-val">${pagados}</div><div class="portal-stat-lbl">Meses pagados</div></div>
+  </div>
+</div>
+${deuda>0?`<div class="alert alert-warning" style="margin-bottom:18px;"><span>⚠️</span><div>Tienes <strong>${fmt(deuda)}</strong> pendientes.
+  <button class="btn btn-orange btn-sm" style="margin-left:10px;" onclick="navigate('mi_pagos')">Ver pagos</button></div></div>`:'<div class="alert alert-success" style="margin-bottom:18px;"><span>✅</span> ¡Estás al día con tus pagos!</div>'}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+  <div class="card"><div class="card-header"><span class="card-title">Mi información</span></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+      <div><label class="form-label">Nombre</label><p class="fw700">${escHtml(af.nombre)}</p></div>
+      <div><label class="form-label">Plan</label><p><span class="badge badge-blue">${escHtml(af.planes?.nombre||'—')}</span></p></div>
+      <div><label class="form-label">Estado</label><p><span class="badge badge-green">${af.estado}</span></p></div>
+      <div><label class="form-label">Miembro desde</label><p>${af.fecha_inicio||'—'}</p></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">Accesos rápidos</span></div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn btn-orange btn-full" onclick="navigate('mi_pagos')">💳 Mis pagos</button>
+      <button class="btn btn-blue btn-full" onclick="navigate('mi_beneficiarios')">👨‍👩‍👧 Beneficiarios</button>
+      <button class="btn btn-ghost btn-full" onclick="navigate('mi_planes')">📦 Ver planes</button>
+      <button class="btn btn-ghost btn-full" onclick="showModalSolicitudUsuario('Consulta general')">📋 Hacer solicitud</button>
+    </div>
+  </div>
+</div>`;
+  } catch(e){ $('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${escHtml(e.message)}</div>`; }
+}
+
+async function renderMiPerfil(){
+  const af=G.session;
+  $('pageRoot').innerHTML=`
+<div style="margin-bottom:22px;"><h2 style="font-size:24px;font-weight:800;">Mi Perfil</h2></div>
+<div class="card"><div class="card-body">
+  <div class="form-row">
+    <div><label class="form-label">Nombre</label><p class="fw700">${escHtml(af.nombre)}</p></div>
+    <div><label class="form-label">Cédula</label><p>${escHtml(af.cedula||'—')}</p></div>
+    <div><label class="form-label">Email</label><p>${escHtml(af.email||'—')}</p></div>
+    <div><label class="form-label">Teléfono</label><p>${escHtml(af.telefono||'—')}</p></div>
+  </div>
+  <div class="form-row">
+    <div><label class="form-label">Plan</label><p><span class="badge badge-blue">${escHtml(af.planes?.nombre||'—')}</span></p></div>
+    <div><label class="form-label">Estado</label><p><span class="badge badge-green">${af.estado}</span></p></div>
+    <div><label class="form-label">Dirección</label><p>${escHtml(af.direccion||'—')}</p></div>
+    <div><label class="form-label">Zona</label><p>${escHtml(af.zona||'—')}</p></div>
+  </div>
+  <div class="divider"></div>
+  <div class="alert alert-info"><span>ℹ️</span> Para actualizar tus datos,
+    <button class="btn btn-ghost btn-xs" style="margin-left:6px;" onclick="showModalSolicitudUsuario('Actualización de datos')">envía una solicitud</button>.
+  </div>
+</div></div>`;
+}
+
+async function renderMiBeneficiarios(){
+  spinner();
+  const {data,error}=await sb.from('beneficiarios').select('*').eq('afiliado_id',G.session.id).order('nombre');
+  if(error){$('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${error.message}</div>`;return;}
+  const activos=(data||[]).filter(b=>b.estado==='Activo');
+  const retirados=(data||[]).filter(b=>b.estado!=='Activo');
+  $('pageRoot').innerHTML=`
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+  <h2 style="font-size:24px;font-weight:800;">Mis Beneficiarios</h2>
+  <button class="btn btn-orange" onclick="showModalSolicitudUsuario('Ingreso de beneficiario')">+ Solicitar ingreso</button>
+</div>
+${activos.length?`<div class="ben-cards" style="margin-bottom:20px;">${activos.map(b=>`
+  <div class="ben-card">
+    <div class="ben-avatar">${initials(b.nombre)}</div>
+    <div class="ben-info"><div class="ben-name">${escHtml(b.nombre)}</div><div class="ben-rel">${escHtml(b.parentesco)}</div></div>
+    <div class="ben-actions">
+      <button class="btn btn-ghost btn-xs" onclick="showModalSolicitudUsuario('Actualización de beneficiario')">✏️</button>
+      <button class="btn btn-red btn-xs" onclick="showModalSolicitudUsuario('Retiro de beneficiario')">×</button>
+    </div>
+  </div>`).join('')}</div>`:'<div class="card" style="margin-bottom:20px;"><div class="card-body"><div class="empty"><div class="empty-icon">👨‍👩‍👧</div><div class="empty-text">Sin beneficiarios activos</div></div></div></div>'}
+${retirados.length?`<div class="card"><div class="card-header"><span class="card-title">Historial</span></div><div class="card-body-p0 table-wrap"><table><thead><tr><th>Nombre</th><th>Parentesco</th><th>Estado</th></tr></thead><tbody>${retirados.map(b=>`<tr><td class="td-name">${escHtml(b.nombre)}</td><td>${escHtml(b.parentesco)}</td><td><span class="badge badge-gray">${b.estado}</span></td></tr>`).join('')}</tbody></table></div></div>`:''}
+<div class="alert alert-info mt22"><span>ℹ️</span> Las solicitudes son procesadas por el administrador.</div>`;
+}
+
+async function renderMiPagos(){
+  spinner();
+  try {
+    const [{data:mora},{data:pagos}]=await Promise.all([
+      sb.from('vista_mora').select('meses_mora,deuda_total').eq('afiliado_id',G.session.id).single(),
+      sb.from('pagos').select('*').eq('afiliado_id',G.session.id).order('año',{ascending:false}).order('mes',{ascending:false}),
+    ]);
+    const deuda=mora?.deuda_total||0;
+    const pendientes=(pagos||[]).filter(p=>p.estado!=='Cancelado');
+    window._pagosPortal=pendientes;
+    $('pageRoot').innerHTML=`
+<div style="margin-bottom:22px;"><h2 style="font-size:24px;font-weight:800;">Mis Pagos</h2></div>
+${deuda>0?`<div class="card" style="margin-bottom:18px;"><div class="card-header"><div><span class="card-title">💰 Deuda: ${fmt(deuda)}</span><div class="card-subtitle">Selecciona meses para pagar</div></div><button class="btn btn-red" onclick="toast('Integración Wompi próximamente','info')">Pagar todo</button></div>
+<div class="card-body"><div class="pagos-grid">${pendientes.map((p,i)=>`
+  <div class="pago-tile pendiente" id="tile_${i}" onclick="toggleMesSel(${i})">
+    <div class="pago-tile-mes">${MESES[(p.mes||1)-1]}</div>
+    <div class="pago-tile-año">${p.año}</div>
+    <div class="pago-tile-icon">💸</div>
+    <div class="pago-tile-val">${fmt(p.valor)}</div>
+  </div>`).join('')}
+</div></div></div>`:'<div class="alert alert-success" style="margin-bottom:18px;"><span>✅</span> <strong>¡Estás al día!</strong></div>'}
+<div class="card"><div class="card-header"><span class="card-title">Historial completo</span></div>
+<div class="card-body-p0 table-wrap"><table>
+  <thead><tr><th>Mes</th><th>Año</th><th>Estado</th><th>Valor</th><th>Fecha pago</th></tr></thead>
+  <tbody>${(pagos||[]).map(p=>`<tr>
+    <td>${MESES_F[(p.mes||1)-1]}</td><td>${p.año}</td>
+    <td><span class="badge ${p.estado==='Cancelado'?'badge-green':'badge-red'}">${p.estado}</span></td>
+    <td class="money">${fmt(p.valor)}</td>
+    <td>${p.fecha_pago?new Date(p.fecha_pago).toLocaleDateString('es-CO'):'—'}</td>
+  </tr>`).join('')||`<tr><td colspan="5"><div class="empty" style="padding:28px;"><div class="empty-text">Sin historial</div></div></td></tr>`}
+  </tbody>
+</table></div></div>`;
+  } catch(e){ $('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${escHtml(e.message)}</div>`; }
+}
+
+let _mesesSel=[];
+function toggleMesSel(i){ const tile=$(`tile_${i}`); if(!tile) return; const idx=_mesesSel.indexOf(i); if(idx>-1){_mesesSel.splice(idx,1);tile.classList.remove('selected');tile.querySelector('.pago-tile-icon').textContent='💸';}else{_mesesSel.push(i);tile.classList.add('selected');tile.querySelector('.pago-tile-icon').textContent='✓';} }
+
+async function renderMiPlanes(){
+  spinner();
+  const {data,error}=await sb.from('planes').select('*').eq('empresa_id',G.empresaId).eq('activo',true).order('valor');
+  if(error){$('pageRoot').innerHTML=`<div class="alert alert-error">❌ ${error.message}</div>`;return;}
+  $('pageRoot').innerHTML=`
+<div style="margin-bottom:24px;"><h2 style="font-size:24px;font-weight:800;">Planes disponibles</h2></div>
+<div class="planes-grid">${(data||[]).map(p=>`
+  <div class="plan-card">
+    <div class="plan-card-top"><div class="plan-card-nombre">${escHtml(p.nombre)}</div><div class="plan-card-precio">${fmt(p.valor)}<span>/mes</span></div></div>
+    <div class="plan-card-body"><div class="plan-card-desc">${escHtml(p.descripcion||'Sin descripción')}</div>
+      <button class="btn btn-outline btn-sm btn-full" style="margin-top:14px;" onclick="showModalSolicitudUsuario('Cambio de plan')">Solicitar cambio</button>
+    </div>
+  </div>`).join('')}
+</div>`;
+}
+
+// SOLICITUD USUARIO
+function showModalSolicitudUsuario(tipoDefault){
+  const tipos=['Consulta general','Actualización de datos','Cambio de plan','Ingreso de beneficiario','Retiro de beneficiario','Actualización de beneficiario','Otro'];
+  openModal(`
+<div class="modal-header"><span class="modal-title">📋 Nueva Solicitud</span><button class="modal-close" onclick="closeTopModal()">×</button></div>
+<div class="modal-body">
+  <div class="form-group" style="margin-bottom:16px;"><label class="form-label">Tipo</label>
+    <select class="form-input" id="sol_tipo">${tipos.map(t=>`<option ${t===tipoDefault?'selected':''}>${t}</option>`).join('')}</select>
+  </div>
+  <div class="form-group"><label class="form-label">Descripción *</label>
+    <textarea class="form-input" id="sol_desc" rows="4" placeholder="Describe tu solicitud..."></textarea>
+  </div>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-ghost" onclick="closeTopModal()">Cancelar</button>
+  <button class="btn btn-orange" onclick="enviarSolicitudUsuario()">Enviar</button>
+</div>`);
+}
+async function enviarSolicitudUsuario(){ const tipo=$('sol_tipo')?.value||'Consulta general'; const desc=($('sol_desc')?.value||'').trim(); if(!desc){toast('Escribe una descripción','warning');return;} const {error}=await sb.from('solicitudes').insert({afiliado_id:G.session.id,empresa_id:G.empresaId,tipo,descripcion:desc,estado:'Pendiente'}); if(error){toast('Error: '+error.message,'error');return;} toast('Solicitud enviada','success'); closeTopModal(); }
+</script>
+</body>
+</html>
